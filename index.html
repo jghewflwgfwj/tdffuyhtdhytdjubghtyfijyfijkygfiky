@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Mensaje Secreto</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    font-family: 'Segoe UI', sans-serif;
+    overflow: hidden;
+    background: linear-gradient(to bottom right, #ffdde1, #ee9ca7);
+  }
+
+  #inicio, #carta {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    max-width: 500px;
+    margin: 20px auto;
+  }
+
+  input {
+    padding: 10px;
+    border: 2px solid #ccc;
+    border-radius: 10px;
+    margin-top: 10px;
+    font-size: 16px;
+  }
+
+  button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    background: #ff4d6d;
+    border: none;
+    border-radius: 20px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  button:hover { background: #e63950; }
+
+  #mensaje {
+    margin-top: 10px;
+    color: #e63950;
+    font-weight: bold;
+  }
+
+  @keyframes shake {
+    0% { transform: translateX(0); }
+    20% { transform: translateX(-5px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+    100% { transform: translateX(0); }
+  }
+
+  .error { animation: shake 0.4s ease; border: 2px solid #ff4d6d; background: #ffe6eb; }
+
+  .heart {
+    position: fixed;
+    top: -20px;
+    font-size: 24px;
+    animation: fall 4s linear forwards;
+    z-index: 1;
+  }
+
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  #carta p {
+    white-space: pre-line;
+    text-align: left;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div id="inicio">
+  <h2>💌 Ingresa tu nombre para descubrir el mensaje secreto</h2>
+  <input type="text" id="nombre" placeholder="Tu nombre...">
+  <br>
+  <button onclick="verificar()">Entrar</button>
+  <p id="mensaje"></p>
+</div>
+
+<div id="carta" style="display:none;">
+  <h2>✨ Mensaje Secreto ✨</h2>
+  <p>
+Uno a veces anda por el mundo creyendo que está completo.
+Tenía mis libros, mis rutinas, mis domingos de resignación.
+Y qué le vamos a hacer, creía que eso era todo.
+
+Hasta que llegaste.
+
+Sin estrépito, sin avisar.
+Simplemente te sentaste a mi lado y el silencio se volvió cómodo.
+Tu risa empezó a ordenar mi caos.
+
+Ahora todo es más sencillo.
+Si estás, estoy en casa.
+Si me mirás, encuentro mi norte.
+No hay más misterio que ese.
+
+La gente busca explicaciones cósmicas para el amor.
+Yo, en cambio, solo sé que si el futuro es contigo,
+que venga.
+No le tengo miedo.
+
+A esto, a lo nuestro, la gente le pone nombres.
+Yo prefiero llamarlo mi mejor estrategia. Mi única táctica.
+Mi refugio.
+  </p>
+</div>
+
+<script>
+  const nombresMujeres = [
+    "valentina", "nathalia", "genesis", "isis", "britney",
+    "camila", "sofia", "mariana", "fernanda", "diana",
+    "paola", "alejandra", "daniela", "juliana", "karen",
+    "angela", "adriana", "carolina", "veronica", "stephanie",
+    "noemi"
+  ];
+
+  const input = document.getElementById("nombre");
+  let intervalID;
+  let intensity = 5; // corazones por intervalo
+
+  function crearCorazones(tipo, cantidad = 1) {
+    for (let i = 0; i < cantidad; i++) {
+      let heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.textContent = tipo === "correcto" ? "❤️" : "💔";
+      heart.style.left = Math.random() * window.innerWidth + "px";
+      heart.style.fontSize = (16 + Math.random() * 24) + "px";
+      heart.style.animationDuration = (3 + Math.random() * 3) + "s";
+      document.body.appendChild(heart);
+
+      setTimeout(() => { heart.remove(); }, 4000);
+    }
+  }
+
+  function startRain(tipo = "correcto") {
+    if(intervalID) clearInterval(intervalID);
+    intervalID = setInterval(() => {
+      crearCorazones(tipo, intensity);
+    }, 500);
+  }
+
+  // aumentar intensidad al escribir
+  input.addEventListener("input", () => {
+    intensity = input.value.length + 3;
+    startRain("correcto");
+  });
+
+  function verificar() {
+    const nombre = input.value.trim().toLowerCase();
+    const mensaje = document.getElementById("mensaje");
+
+    if (nombresMujeres.includes(nombre)) {
+      document.getElementById("inicio").style.display = "none";
+      document.getElementById("carta").style.display = "block";
+      startRain("correcto");
+    } else {
+      mensaje.textContent = "❌ Ese nombre no fue aceptado para descubrir el mensaje secreto";
+      input.classList.add("error");
+      setTimeout(() => { input.classList.remove("error"); }, 500);
+      startRain("incorrecto");
+    }
+  }
+
+  // empezar lluvia ligera desde el inicio
+  startRain("correcto");
+</script>
+</body>
+</html>
